@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liiska Hawlaha (To-Do List)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f3f4f6;
+        min-height: 100vh;
+      }
+      .todo-item.completed {
+        text-decoration: line-through;
+        color: #9ca3af;
+      }
+    </style>
+</head>
+<body class="p-4 sm:p-8 flex flex-col items-center">
+    <div class="w-full max-w-xl mx-auto bg-white rounded-xl shadow-lg p-6 sm:p-8 mt-8">
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">Liiska Hawlaha</h1>
+            <p class="text-gray-500 mt-2">Ku qor hawlahaaga si aad u maamusho</p>
+        </div>
+
+        <div class="mb-6 flex space-x-2">
+            <input type="text" id="taskInput" placeholder="Qor hawl cusub..." class="flex-1 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+            <button id="addButton" class="bg-blue-600 text-white p-3 rounded-lg shadow-md hover:bg-blue-700 transition-colors">
+                Ku dar
+            </button>
+        </div>
+
+        <ul id="taskList" class="space-y-3">
+            <!-- Hawlaha cusub ayaa halkan lagu soo dari doonaa -->
+        </ul>
+    </div>
+
+    <footer class="mt-8 text-center text-gray-600">
+        <p>&copy; 2025 Samiir Wehliye. Xuquuqda daabacaada waa la xafiday.</p>
+    </footer>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const addButton = document.getElementById('addButton');
+        const taskList = document.getElementById('taskList');
+
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        function renderTasks() {
+            taskList.innerHTML = '';
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                li.className = `flex justify-between items-center bg-gray-50 p-4 rounded-lg shadow-sm transition-all transform hover:scale-105 todo-item ${task.completed ? 'completed' : ''}`;
+                li.dataset.index = index;
+
+                li.innerHTML = `
+                    <span class="text-gray-800 flex-1 cursor-pointer" onclick="toggleTask(${index})">${task.text}</span>
+                    <button class="ml-4 text-red-500 hover:text-red-700 transition-colors" onclick="deleteTask(${index})">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm6 0a1 1 0 011 1v5a1 1 0 11-2 0V9a1 1 0 011-1z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                `;
+                taskList.appendChild(li);
+            });
+        }
+
+        function addTask() {
+            const text = taskInput.value.trim();
+            if (text === '') {
+                return;
+            }
+            tasks.push({ text: text, completed: false });
+            taskInput.value = '';
+            saveTasks();
+            renderTasks();
+        }
+
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            saveTasks();
+            renderTasks();
+        }
+
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            renderTasks();
+        }
+
+        addButton.addEventListener('click', addTask);
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        renderTasks();
+    </script>
+</body>
+</html>
